@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>星缘秘境 · 高清占星游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            /* 高清细腻星空背景：多层径向渐变 + 微噪点 */
+            background: radial-gradient(ellipse at 30% 40%, #0a0f1e 0%, #03060c 100%);
+            background-attachment: fixed;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            color: #f0eef7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* 可选：增加细微噪点纹理，提升质感（不影响性能） */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,200,0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+            z-index: 0;
+        }
+
+        /* 主容器：更透亮的高斯模糊边界 */
+        .cosmic-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(12, 20, 30, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 2.8rem;
+            border: 1px solid rgba(230, 200, 140, 0.4);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,245,200,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* 选项卡导航：更高清微光 */
+        .tabs-nav {
+            display: flex;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 223, 140, 0.3);
+            gap: 0.3rem;
+            padding: 0.9rem 1.5rem 0;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.75rem 1.8rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #e2e4f0;
+            cursor: pointer;
+            border-radius: 2.5rem 2.5rem 0 0;
+            transition: all 0.25s;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+            font-family: inherit;
+        }
+
+        .tab-btn i {
+            margin-right: 8px;
+            font-style: normal;
+        }
+
+        .tab-btn.active {
+            background: rgba(44, 47, 63, 0.9);
+            color: #fff0cc;
+            text-shadow: 0 0 6px #ffbf60;
+            border-bottom: 2px solid #ffda88;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(42, 47, 63, 0.7);
+            color: #ffeac5;
+        }
+
+        /* 面板动画保持 */
+        .panels {
+            padding: 2rem 2rem 2.2rem;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeSlide 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 卡片 - 高清玻璃质感 */
+        .card {
+            background: rgba(18, 28, 45, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(255, 220, 150, 0.3);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,245,210,0.08);
+            margin-bottom: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.3rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #ffefcf;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: rgba(10, 18, 30, 0.8);
+            border: 1px solid rgba(210, 180, 130, 0.6);
+            border-radius: 2rem;
+            color: #f5f0e6;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: #ffcd7e;
+            box-shadow: 0 0 0 2px rgba(255, 190, 80, 0.3);
+        }
+
+        button {
+            background: linear-gradient(115deg, #5c3e2c, #2f2c42);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: linear-gradient(115deg, #7d5440, #45406a);
+            transform: scale(0.98);
+            box-shadow: 0 0 12px rgba(255, 200, 100, 0.4);
+        }
+
+        .result-box {
+            background: rgba(5, 12, 22, 0.85);
+            border-radius: 1.6rem;
+            padding: 1.4rem;
+            margin-top: 1.2rem;
+            border-left: 5px solid #ffbc6e;
+            font-size: 1rem;
+            line-height: 1.55;
+            backdrop-filter: blur(4px);
+        }
+
+        .share-btn {
+            background: #2e3f55;
+            margin-top: 0.9rem;
+            padding: 0.5rem 1.2rem;
+            width: auto;
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .mbti-question {
+            background: rgba(12, 22, 38, 0.7);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(200, 170, 110, 0.3);
+            transition: all 0.2s;
+        }
+
+        /* 默认在宽屏（电脑）上使用双列网格布局，充分利用空间 */
+        .mbti-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem 1.2rem;
+            margin-top: 0.8rem;
+        }
+
+        /* 手机端（窄屏）改为单列布局，每行一个选项，更易触控 */
+        @media (max-width: 680px) {
+            .mbti-options {
+                grid-template-columns: 1fr;
+                gap: 0.7rem;
+            }
+            .mbti-question {
+                padding: 1rem;
+            }
+            .mbti-options label {
+                font-size: 0.85rem;
+                padding: 0.7rem 0.8rem;
+            }
+        }
+
+        /* 确保label内部元素优雅对齐且可点击区域舒适 */
+        .mbti-options label {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: normal;
+            color: #ebddb0;
+            cursor: pointer;
+            background: rgba(25, 35, 55, 0.5);
+            padding: 0.6rem 0.8rem;
+            border-radius: 2rem;
+            transition: all 0.2s;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(210, 180, 130, 0.2);
+            width: 100%;
+            margin-bottom: 0;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+
+        .mbti-options label:hover {
+            background: rgba(70, 80, 110, 0.7);
+            border-color: rgba(255, 200, 100, 0.5);
+        }
+
+        /* 单选框微调大小，触屏友好 */
+        .mbti-options input[type="radio"] {
+            width: 1.1rem;
+            height: 1.1rem;
+            margin: 0;
+            flex-shrink: 0;
+            accent-color: #ffbc6e;
+        }
+
+        hr {
+            border-color: #ffcd7e40;
+            margin: 1rem 0;
+        }
+
+        .badge {
+            background: #ffb34730;
+            border-radius: 30px;
+            padding: 0.2rem 0.9rem;
+            font-size: 0.7rem;
+            display: inline-block;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 高清移动端适配（非MBTI选项部分） */
+        @media (max-width: 680px) {
+            .panels {
+                padding: 1.2rem;
+            }
+            .tab-btn {
+                padding: 0.5rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            .card {
+                padding: 1.3rem;
+            }
+            .result-box {
+                font-size: 0.92rem;
+            }
+        }
+
+        /* 针对 Retina 屏优化文字渲染 */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            body {
+                -webkit-font-smoothing: antialiased;
+                text-shadow: 0 1px 0 rgba(0,0,0,0.01);
+            }
+        }
+
+        /* 自定义滚动条（可选） */
+        ::-webkit-scrollbar {
+            width: 6px;
+            background: #1e1a2f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffbf6e;
+            border-radius: 8px;
+        }
+
+        /* 手机端让选项触感更好，增加点击反馈 */
+        @media (hover: none) and (pointer: coarse) {
+            .mbti-options label {
+                padding: 0.7rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="cosmic-container">
+    <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab1">✨ 星座运势</button>
+        <button class="tab-btn" data-tab="tab2">🌙 星盘简析</button>
+        <button class="tab-btn" data-tab="tab3">🧠 MBTI测试</button>
+        <button class="tab-btn" data-tab="tab4">💞 缘分合盘</button>
+    </div>
+
+    <div class="panels">
+        <!-- 模块1: 星座运势 -->
+        <div class="panel active-panel" id="panel1">
+            <div class="card">
+                <h3 style="margin-bottom: 1rem; font-weight: 500;">⭐ 今日星运 · 高清灵境</h3>
+                <div class="form-group">
+                    <label>你的太阳星座</label>
+                    <select id="zodiacSelect">
+                        <option value="白羊">白羊座 (3.21-4.19)</option><option value="金牛">金牛座 (4.20-5.20)</option>
+                        <option value="双子">双子座 (5.21-6.21)</option><option value="巨蟹">巨蟹座 (6.22-7.22)</option>
+                        <option value="狮子">狮子座 (7.23-8.22)</option><option value="处女">处女座 (8.23-9.22)</option>
+                        <option value="天秤">天秤座 (9.23-10.23)</option><option value="天蝎">天蝎座 (10.24-11.22)</option>
+                        <option value="射手">射手座 (11.23-12.21)</option><option value="摩羯">摩羯座 (12.22-1.19)</option>
+                        <option value="水瓶">水瓶座 (1.20-2.18)</option><option value="双鱼">双鱼座 (2.19-3.20)</option>
+                    </select>
+                </div>
+                <button id="getHoroscopeBtn">✨ 查看今日运势 ✨</button>
+                <div class="result-box" id="horoscopeResult">
+                    选择星座，点击按钮，抽取属于你的宇宙讯息。
+                </div>
+                <button class="share-btn" id="shareHoroscope">📤 分享运势</button>
+            </div>
+        </div>
+
+        <!-- 模块2: 星盘简析 -->
+        <div class="panel" id="panel2">
+            <div class="card">
+                <h3>🌌 星盘简析 · 灵魂密码</h3>
+                <div class="form-group"><label>出生日期</label><input type="date" id="birthDate"></div>
+                <div class="form-group"><label>出生时间（小时，0-23，可选）</label><input type="number" id="birthHour" min="0" max="23" step="1" placeholder="例如 14"></div>
+                <div class="form-group"><label>出生地点（可选，仅作展示）</label><input type="text" id="birthPlace" placeholder="城市名称"></div>
+                <button id="getChartBtn">🔮 绘制星盘简析</button>
+                <div class="result-box" id="chartResult">输入生日，探索日月升的星空印记。</div>
+                <button class="share-btn" id="shareChart">📤 分享星盘</button>
+            </div>
+        </div>
+
+        <!-- 模块3: MBTI测试（优化布局 - 电脑双列 / 手机单列） -->
+        <div class="panel" id="panel3">
+            <div class="card">
+                <h3>🧩 简化MBTI · 洞悉性格</h3>
+                <div id="mbtiQuestionsContainer"></div>
+                <div class="flex-row" style="gap: 1rem; margin-top: 1rem;">
+                    <button id="submitMbtiBtn">🌟 分析我的类型</button>
+                    <button id="resetMbtiBtn">🔄 重新测试</button>
+                </div>
+                <div class="result-box" id="mbtiResult">完成6道题，发现你的性格代码。</div>
+                <button class="share-btn" id="shareMbti">📤 分享MBTI</button>
+            </div>
+        </div>
+
+        <!-- 模块4: 缘分合盘 -->
+        <div class="panel" id="panel4">
+            <div class="card">
+                <h3>💖 缘分合盘 · 星轨共鸣</h3>
+                <div class="flex-row" style="margin-bottom: 1rem;">
+                    <button id="modeConstellationBtn" style="background:#2a405a;">✨ 星座匹配模式</button>
+                    <button id="modeMbtiBtn" style="background:#3a2e4a;">🧬 MBTI匹配模式</button>
+                </div>
+                <div id="constellationMatchArea">
+                    <div class="form-group"><label>你的星座</label><select id="myZodiacMatch"><option>白羊</option><option>金牛</option><option>双子</option><option>巨蟹</option><option>狮子</option><option>处女</option><option>天秤</option><option>天蝎</option><option>射手</option><option>摩羯</option><option>水瓶</option><option>双鱼</option></select></div>
+                    <div class="form-group"><label>对方的星座</label><select id="partnerZodiacMatch"><option>白羊</option><option>金牛</option><option>双子</option><option>巨蟹</option><option>狮子</option><option>处女</option><option>天秤</option><option>天蝎</option><option>射手</option><option>摩羯</option><option>水瓶</option><option>双鱼</option></select></div>
+                    <button id="calcZodiacMatchBtn">🌠 查看星座缘分</button>
+                </div>
+                <div id="mbtiMatchArea" style="display:none;">
+                    <div class="form-group"><label>你的MBTI类型</label><select id="myMbtiMatch"><option>INTJ</option><option>INTP</option><option>ENTJ</option><option>ENTP</option><option>INFJ</option><option>INFP</option><option>ENFJ</option><option>ENFP</option><option>ISTJ</option><option>ISFJ</option><option>ESTJ</option><option>ESFJ</option><option>ISTP</option><option>ISFP</option><option>ESTP</option><option>ESFP</option></select></div>
+                    <div class="form-group"><label>对方的MBTI类型</label><select id="partnerMbtiMatch"><option>INTJ</option><option>INTP</option><option>ENTJ</option><option>ENTP</option><option>INFJ</option><option>INFP</option><option>ENFJ</option><option>ENFP</option><option>ISTJ</option><option>ISFJ</option><option>ESTJ</option><option>ESFJ</option><option>ISTP</option><option>ISFP</option><option>ESTP</option><option>ESFP</option></select></div>
+                    <button id="calcMbtiMatchBtn">💞 查看MBTI缘分</button>
+                </div>
+                <div class="result-box" id="matchResult">选择模式，探索你们之间的默契星数。</div>
+                <button class="share-btn" id="shareMatch">📤 分享缘分</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================= 完整数据（与原版一致，保证功能） =======================
+    const horoscopesDB = {
+        "白羊": ["🔥 爱情火花迸发，主动表白有惊喜。事业能量充沛，适合开拓新项目。", "⚡ 今日贵人相助，但避免冲动消费。健康注意头痛。", "🎯 直觉敏锐，抓住转瞬即逝的机会。"],
+        "金牛": ["🌿 财运平稳，适合理财规划。感情稳定增进。", "🍃 工作效率提升，但需倾听同事建议。健康注意肠胃。", "💎 享受独处，沉淀内心会带来灵感。"],
+        "双子": ["💬 沟通力满分，社交活跃。恋爱中需多些耐心。", "📚 学习运佳，适合跨界交流。小心电子设备故障。", "🎭 好奇心带来新机会，但避免三心二意。"],
+        "巨蟹": ["🏡 家庭和谐，情感温暖。事业上获得支持。", "🌊 情绪敏感，适合艺术创作。投资需保守。", "🕯️ 旧友重逢带来好运，注意放松身心。"],
+        "狮子": ["👑 领导力闪耀，获得赞美。爱情需自信表达。", "🌟 投资运上扬，但勿过度挥霍。健康注意体力。", "🎉 聚会增多，展现魅力，收获忠实伙伴。"],
+        "处女": ["📝 细节完美，工作高效。感情需放松标准。", "🌾 健康运提升，适合开始健身。偏财小吉。", "🔍 学习新技能，会有意外收获。"],
+        "天秤": ["⚖️ 人际关系和谐，合作运佳。美丽加分。", "🎨 创造力强，适合设计类工作。爱情甜美。", "💞 单身者易遇优雅对象，主动邀约。"],
+        "天蝎": ["🔮 洞察力极强，投资有好运。情感深沉。", "🌑 秘密消息带来优势，但勿过度猜疑。", "⚡ 转机出现，破而后立，勇敢前行。"],
+        "射手": ["🏹 冒险运旺，长途旅行愉快。学业进步。", "🎯 乐观感染身边人，事业有新方向。", "🌟 跨界合作成功，注意言辞别太直接。"],
+        "摩羯": ["🏔️ 事业稳步上升，贵人提携。感情务实。", "📈 财务规划见效，减少不必要开支。", "⛰️ 长期坚持迎来突破，家庭关系融洽。"],
+        "水瓶": ["💡 灵感爆棚，科技创意受瞩目。友情升温。", "🌠 社交圈扩展，可能遇到灵魂伴侣。", "⚙️ 打破常规，带来意想不到的机遇。"],
+        "双鱼": ["🎭 艺术灵感涌现，同理心强。恋爱梦幻。", "🌊 直觉准确，避免过度牺牲。睡眠充足。", "✨ 愿望容易实现，把握心灵指引。"]
+    };
+    for(let z in horoscopesDB) if(horoscopesDB[z].length<3) horoscopesDB[z].push("星辰闪烁，今日适合静心冥想。", "宇宙能量流动，好事悄然酝酿。");
+
+    const zodiacDateRanges = [
+        { name:"摩羯", start:[12,22], end:[1,19] },{ name:"水瓶", start:[1,20], end:[2,18] },{ name:"双鱼", start:[2,19], end:[3,20] },
+        { name:"白羊", start:[3,21], end:[4,19] },{ name:"金牛", start:[4,20], end:[5,20] },{ name:"双子", start:[5,21], end:[6,21] },
+        { name:"巨蟹", start:[6,22], end:[7,22] },{ name:"狮子", start:[7,23], end:[8,22] },{ name:"处女", start:[8,23], end:[9,22] },
+        { name:"天秤", start:[9,23], end:[10,23] },{ name:"天蝎", start:[10,24], end:[11,22] },{ name:"射手", start:[11,23], end:[12,21] }
+    ];
+    function getSunSign(month, day) {
+        for(let sign of zodiacDateRanges) {
+            let sM = sign.start[0], sD = sign.start[1], eM = sign.end[0], eD = sign.end[1];
+            if((month===sM && day>=sD) || (month===eM && day<=eD) || (sM>eM && (month>sM || month<eM))) return sign.name;
+        }
+        return "摩羯";
+    }
+    const moonMap = ["白羊","金牛","双子","巨蟹","狮子","处女","天秤","天蝎","射手","摩羯","水瓶","双鱼"];
+    function getMoonSign(month, day) { let idx = (month + day) % 12; return moonMap[idx]; }
+    function getRisingSign(hour) { if(hour===undefined || hour===null || hour==="") return null; let h = parseInt(hour); if(isNaN(h)) return null; let idx = h % 12; return moonMap[idx]; }
+
+    const mbtiDescriptions = {
+        "INTJ":"战略家，富有想象力和果断。", "INTP":"逻辑学家，创新思考者。","ENTJ":"指挥官，天生领导者。","ENTP":"辩论家，聪明好奇。",
+        "INFJ":"提倡者，坚持理想。","INFP":"调停者，诗意善良。","ENFJ":"主人公，鼓舞人心。","ENFP":"竞选者，热情自由。",
+        "ISTJ":"物流师，务实正直。","ISFJ":"守护者，忠诚奉献。","ESTJ":"管理者，高效执行。","ESFJ":"执政官，热心合作。",
+        "ISTP":"鉴赏家，大胆务实。","ISFP":"探险家，灵活魅力。","ESTP":"企业家，精力充沛。","ESFP":"表演者，自发有趣。"
+    };
+    const elementMap = {"白羊":"火","狮子":"火","射手":"火","双子":"风","天秤":"风","水瓶":"风","巨蟹":"水","天蝎":"水","双鱼":"水","金牛":"土","处女":"土","摩羯":"土"};
+    function getZodiacMatchScore(z1,z2) {
+        if(z1===z2) return 92;
+        let e1=elementMap[z1], e2=elementMap[z2];
+        if((e1==="火" && e2==="风") || (e1==="风" && e2==="火")) return 88;
+        if((e1==="水" && e2==="土") || (e1==="土" && e2==="水")) return 85;
+        if((e1==="火" && e2==="土") || (e1==="土" && e2==="火")) return 70;
+        if((e1==="水" && e2==="风") || (e1==="风" && e2==="水")) return 68;
+        if((e1==="火" && e2==="水") || (e1==="水" && e2==="火")) return 55;
+        if((e1==="土" && e2==="风") || (e1==="风" && e2==="土")) return 60;
+        return 75;
+    }
+    function getMatchGrade(score){
+        if(score>=91) return "最佳匹配 🌟🌟🌟";
+        if(score>=81) return "良好 🌟🌟";
+        if(score>=61) return "一般 🌟";
+        return "不合拍 💫 需磨合";
+    }
+    function getMbtiMatchScore(m1,m2){
+        if(m1===m2) return 95;
+        let score = 70;
+        if((m1[0]==='E' && m2[0]==='I')||(m1[0]==='I' && m2[0]==='E')) score+=8;
+        else score+=3;
+        if((m1[1]==='N' && m2[1]==='S')||(m1[1]==='S' && m2[1]==='N')) score+=7;
+        else score+=2;
+        if((m1[2]==='F' && m2[2]==='T')||(m1[2]==='T' && m2[2]==='F')) score+=6;
+        else score+=3;
+        if(m1[3]===m2[3]) score+=4;
+        else score+=1;
+        return Math.min(98, Math.max(45, score));
+    }
+
+    function saveLastZodiac(zodiac) { localStorage.setItem("lastZodiac", zodiac); }
+    function getLastZodiac() { return localStorage.getItem("lastZodiac") || "白羊"; }
+    function saveMbtiResult(type) { localStorage.setItem("savedMbti", type); }
+    function getSavedMbti() { return localStorage.getItem("savedMbti") || null; }
+    function copyToClipboard(text, toastMsg="结果已复制") { navigator.clipboard.writeText(text).then(()=>alert(toastMsg)).catch(()=>alert("手动复制吧~")); }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // 选项卡切换
+        const tabs = document.querySelectorAll(".tab-btn");
+        const panels = document.querySelectorAll(".panel");
+        tabs.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const targetId = btn.getAttribute("data-tab");
+                tabs.forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+                panels.forEach(panel=>panel.classList.remove("active-panel"));
+                document.getElementById(`panel${targetId.slice(-1)}`).classList.add("active-panel");
+            });
+        });
+
+        // 模块1: 星座运势
+        const zodiacSelect = document.getElementById("zodiacSelect");
+        const getHoroscopeBtn = document.getElementById("getHoroscopeBtn");
+        const horoscopeResult = document.getElementById("horoscopeResult");
+        const shareHoroscope = document.getElementById("shareHoroscope");
+        function updateHoroscope() {
+            let sign = zodiacSelect.value;
+            let arr = horoscopesDB[sign];
+            let randomText = arr[Math.floor(Math.random() * arr.length)];
+            horoscopeResult.innerHTML = `<strong>✨ ${sign}座 · 今日运势 ✨</strong><br>${randomText}<br><span class="badge">⭐ 来自星辰的指引</span>`;
+            saveLastZodiac(sign);
+        }
+        getHoroscopeBtn.addEventListener("click", updateHoroscope);
+        shareHoroscope.addEventListener("click", ()=>copyToClipboard(horoscopeResult.innerText, "运势已复制"));
+        if(getLastZodiac()) { zodiacSelect.value = getLastZodiac(); updateHoroscope(); }
+        else updateHoroscope();
+
+        // 模块2: 星盘简析
+        const birthDate = document.getElementById("birthDate");
+        const birthHour = document.getElementById("birthHour");
+        const birthPlace = document.getElementById("birthPlace");
+        const getChartBtn = document.getElementById("getChartBtn");
+        const chartResult = document.getElementById("chartResult");
+        const shareChart = document.getElementById("shareChart");
+        function analyzeChart() {
+            let dateVal = birthDate.value;
+            if(!dateVal) { chartResult.innerHTML = "请填写出生日期，以窥见日月升。"; return; }
+            let [year, month, day] = dateVal.split("-").map(Number);
+            let sun = getSunSign(month, day);
+            let moon = getMoonSign(month, day);
+            let hourRaw = birthHour.value.trim()==="" ? null : parseInt(birthHour.value);
+            let rising = getRisingSign(hourRaw);
+            let location = birthPlace.value.trim() || "未知之地";
+            let desc = `☀️ 太阳星座：${sun}  · 核心自我<br>🌙 月亮星座：${moon}  · 情绪直觉<br>`;
+            if(rising) desc += `⬆️ 上升星座：${rising}  · 人格面具<br>`;
+            else desc += `⬆️ 上升星座：未提供时间，无法精确计算<br>`;
+            desc += `📍 地点：${location}<br>✨ 星盘简析：太阳${sun}赋予生命力，月亮${moon}滋养内心，${rising? "上升"+rising+"展现外在姿态" : "上升待定"}。星辰能量流动，善用天赋。`;
+            chartResult.innerHTML = desc;
+        }
+        getChartBtn.addEventListener("click", analyzeChart);
+        shareChart.addEventListener("click", ()=>copyToClipboard(chartResult.innerText, "星盘信息已复制"));
+
+        // 模块3: MBTI测试 (6题) - 布局响应式，手机单列，电脑双列
+        const questions = [
+            { text: "1. 在聚会或社交场合后，你感觉：", optA: "精力充沛，更活跃 (E)", optB: "需要独处恢复能量 (I)", dim: "EI" },
+            { text: "2. 你更相信哪种信息？", optA: "实际经验与具体事实 (S)", optB: "直觉与未来可能性 (N)", dim: "SN" },
+            { text: "3. 做决定时，你更看重：", optA: "逻辑与分析 (T)", optB: "人际关系与和谐 (F)", dim: "TF" },
+            { text: "4. 你更喜欢的生活方式：", optA: "有条理有计划 (J)", optB: "灵活随性 (P)", dim: "JP" },
+            { text: "5. 在团队中你倾向于：", optA: "主动提出框架 (E/J 倾向)", optB: "先观察再融入 (I/P 倾向)", dim: "EI_JP" },
+            { text: "6. 对于新概念，你更喜欢：", optA: "具体应用 (S/T)", optB: "抽象思辨 (N/F)", dim: "SN_TF" }
+        ];
+        let mbtiAnswers = {};
+        const container = document.getElementById("mbtiQuestionsContainer");
+        function renderMbtiQuestions() {
+            container.innerHTML = "";
+            questions.forEach((q, idx) => {
+                let div = document.createElement("div"); div.className = "mbti-question";
+                div.innerHTML = `<div style="margin-bottom: 0.5rem; font-weight: 500;">${q.text}</div><div class="mbti-options">
+                    <label><input type="radio" name="q${idx}" value="A"> ${q.optA}</label>
+                    <label><input type="radio" name="q${idx}" value="B"> ${q.optB}</label>
+                </div>`;
+                container.appendChild(div);
+                let radios = div.querySelectorAll(`input[name="q${idx}"]`);
+                radios.forEach(r=>{ if(mbtiAnswers[idx] && r.value===mbtiAnswers[idx]) r.checked=true; });
+                radios.forEach(r=>r.addEventListener("change",()=>{ if(r.checked) mbtiAnswers[idx]=r.value; }));
+            });
+        }
+        function computeMbtiType() {
+            let scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+            if(mbtiAnswers[0]==="A") scores.E++; else if(mbtiAnswers[0]==="B") scores.I++;
+            if(mbtiAnswers[1]==="A") scores.S++; else if(mbtiAnswers[1]==="B") scores.N++;
+            if(mbtiAnswers[2]==="A") scores.T++; else if(mbtiAnswers[2]==="B") scores.F++;
+            if(mbtiAnswers[3]==="A") scores.J++; else if(mbtiAnswers[3]==="B") scores.P++;
+            if(mbtiAnswers[4]==="A") { scores.E++; scores.J++; } else { scores.I++; scores.P++; }
+            if(mbtiAnswers[5]==="A") { scores.S++; scores.T++; } else { scores.N++; scores.F++; }
+            let first = scores.E>=scores.I ? "E":"I";
+            let second = scores.N>=scores.S ? "N":"S";
+            let third = scores.T>=scores.F ? "T":"F";
+            let fourth = scores.J>=scores.P ? "J":"P";
+            return first+second+third+fourth;
+        }
+        renderMbtiQuestions();
+        const submitMbti = document.getElementById("submitMbtiBtn");
+        const resetMbti = document.getElementById("resetMbtiBtn");
+        const mbtiResultDiv = document.getElementById("mbtiResult");
+        const shareMbti = document.getElementById("shareMbti");
+        function showMbtiResult() {
+            let answered = true;
+            for(let i=0;i<questions.length;i++) if(!mbtiAnswers[i]) { answered=false; break; }
+            if(!answered){ mbtiResultDiv.innerHTML = "请完成全部6道题目～"; return; }
+            let type = computeMbtiType();
+            let desc = mbtiDescriptions[type] || "独特个性，光芒万丈。";
+            mbtiResultDiv.innerHTML = `<strong>你的MBTI类型：${type}</strong><br>${desc}<br>✨ 每种性格都是宇宙的礼物。`;
+            saveMbtiResult(type);
+        }
+        submitMbti.addEventListener("click", showMbtiResult);
+        resetMbti.addEventListener("click", ()=>{ mbtiAnswers={}; renderMbtiQuestions(); mbtiResultDiv.innerHTML="重新开始，随心选择吧。"; });
+        shareMbti.addEventListener("click", ()=>copyToClipboard(mbtiResultDiv.innerText, "MBTI结果已复制"));
+        if(getSavedMbti()) mbtiResultDiv.innerHTML = `上次结果：${getSavedMbti()}，可重新测试。`;
+
+        // 模块4: 缘分合盘
+        const constellationArea = document.getElementById("constellationMatchArea");
+        const mbtiMatchAreaDiv = document.getElementById("mbtiMatchArea");
+        const modeConstBtn = document.getElementById("modeConstellationBtn");
+        const modeMbtiBtn = document.getElementById("modeMbtiBtn");
+        const calcZodiac = document.getElementById("calcZodiacMatchBtn");
+        const calcMbtiMatch = document.getElementById("calcMbtiMatchBtn");
+        const matchResult = document.getElementById("matchResult");
+        const shareMatch = document.getElementById("shareMatch");
+        function setMatchMode(isConstellation) {
+            if(isConstellation) { constellationArea.style.display="block"; mbtiMatchAreaDiv.style.display="none"; }
+            else { constellationArea.style.display="none"; mbtiMatchAreaDiv.style.display="block"; }
+        }
+        modeConstBtn.addEventListener("click",()=>setMatchMode(true));
+        modeMbtiBtn.addEventListener("click",()=>setMatchMode(false));
+        calcZodiac.addEventListener("click",()=>{
+            let myZ = document.getElementById("myZodiacMatch").value;
+            let partZ = document.getElementById("partnerZodiacMatch").value;
+            let score = getZodiacMatchScore(myZ, partZ);
+            let grade = getMatchGrade(score);
+            matchResult.innerHTML = `✨ ${myZ} ✨ 与 ✨ ${partZ} ✨<br>匹配度：${score}分 · ${grade}<br>星轨交织，缘分深浅皆有意义。`;
+        });
+        calcMbtiMatch.addEventListener("click",()=>{
+            let myM = document.getElementById("myMbtiMatch").value;
+            let partM = document.getElementById("partnerMbtiMatch").value;
+            let score = getMbtiMatchScore(myM, partM);
+            let grade = getMatchGrade(score);
+            matchResult.innerHTML = `🧬 ${myM} 与 ${partM}<br>默契指数：${score}分 · ${grade}<br>灵魂共鸣，相知相惜。`;
+        });
+        shareMatch.addEventListener("click",()=>copyToClipboard(matchResult.innerText, "缘分信息已复制"));
+        setMatchMode(true);
+    });
+</script>
+</body>
+</html>
